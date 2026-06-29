@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Thinkers Mapper — The Kiwi Dialectic</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="description" content="A rhizome map of The Kiwi Dialectic course catalogue — Gramsci, Kropotkin, Graeber, Deleuze, Bakunin, and the cooperative course. Each node opens its Substack lesson and Substack Chat thread." />
+<meta property="og:title" content="Thinkers Mapper — The Kiwi Dialectic" />
+<meta property="og:description" content="Rhizome map of the AI Warrior thinkers series. Free." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0c0c0c; --fg:#f5f0e6; --muted:#8a8a8a; --line:#1a1a1a;
+    --card:#141414; --red:#c41e1e; --gold:#c1712f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 22px}
+  header{border-bottom:1px solid var(--line);background:#000;position:sticky;top:0;z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+  .brand{font-family:'Bebas Neue',sans-serif;letter-spacing:.18em;font-size:18px}
+  .brand .dot{color:var(--red)}
+  nav a{font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:14px;color:var(--muted);margin-left:18px}
+  nav a:hover{color:var(--fg)}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(46px,7vw,88px);line-height:.95;letter-spacing:.01em;margin:36px 0 14px}
+  h1 .red{color:var(--red)}
+  .lede{font-size:17px;line-height:1.6;max-width:62ch;color:#dcd6c9;margin:0 0 22px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+  .toolbar button, .toolbar a.btn{
+    background:var(--card);border:1px solid var(--line);color:var(--fg);
+    font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:13px;
+    padding:10px 14px;cursor:pointer;transition:background .15s,border-color .15s
+  }
+  .toolbar button:hover, .toolbar a.btn:hover{background:#1c1c1c;border-color:var(--red)}
+  .toolbar button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+  /* Map */
+  #map{
+    position:relative;width:100%;height:min(78vh,820px);
+    background:
+      radial-gradient(circle at 20% 30%, rgba(196,30,30,.08), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(193,114,47,.06), transparent 40%),
+      #000;
+    border:1px solid var(--line);overflow:hidden
+  }
+  #map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .node{
+    position:absolute;transform:translate(-50%,-50%);min-width:160px;max-width:220px;
+    background:#0e0e0e;border:1px solid var(--line);padding:12px 14px;cursor:pointer;
+    transition:transform .18s ease, border-color .18s ease, background .18s ease;
+    text-align:left
+  }
+  .node:hover{transform:translate(-50%,-50%) translateY(-2px);border-color:var(--red);background:#161616}
+  .node .name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.04em;line-height:1}
+  .node .years{color:var(--muted);font-size:11px;margin-top:4px;letter-spacing:.06em}
+  .node .quote{font-size:12px;line-height:1.5;color:#cfc8b9;margin-top:8px;display:none}
+  .node[data-expanded="true"] .quote{display:block}
+  .node .star{position:absolute;top:-10px;right:-10px;width:22px;height:22px}
+  .node[data-status="upcoming"]{border-color:#3a2222;background:#120e0e}
+  .node[data-status="upcoming"] .name::after{content:" · UPCOMING";font-size:10px;color:var(--red);letter-spacing:.1em}
+
+  /* Drawer */
+  #drawer{
+    position:fixed;right:0;top:0;height:100vh;width:min(440px,100%);
+    background:#0a0a0a;border-left:1px solid var(--line);
+    transform:translateX(100%);transition:transform .25s ease;z-index:50;
+    display:flex;flex-direction:column
+  }
+  #drawer[aria-hidden="false"]{transform:translateX(0)}
+  #drawer header{position:static;background:#0a0a0a;border-bottom:1px solid var(--line)}
+  #drawer .body{padding:22px;overflow-y:auto;flex:1}
+  #drawer h2{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.02em;line-height:1.05;margin:0 0 6px}
+  #drawer .sub{color:var(--muted);font-size:13px;letter-spacing:.06em;margin-bottom:14px}
+  #drawer p.desc{font-size:14px;line-height:1.65;color:#cfc8b9;margin:0 0 18px}
+  #drawer .lessons{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  #drawer .lesson{display:block;padding:10px 12px;background:#111;border:1px solid var(--line);transition:border-color .15s}
+  #drawer .lesson:hover{border-color:var(--red)}
+  #drawer .lesson .ll{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.06em;color:var(--red)}
+  #drawer .lesson .lt{font-size:14px;line-height:1.4;margin-top:3px}
+  #drawer .lesson .ld{font-size:12px;color:var(--muted);margin-top:4px}
+  #drawer .cta{display:block;padding:14px;text-align:center;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:14px;margin-bottom:10px}
+  #drawer .cta.alt{background:#000;color:var(--fg);border:1px solid var(--line)}
+  #drawer .cta:hover{filter:brightness(1.1)}
+  #drawer .close{position:absolute;top:14px;right:14px;background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+  #drawer .close:hover{color:var(--fg)}
+
+  /* Legend */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;color:var(--muted);font-size:12px}
+  .legend .key{display:inline-flex;align-items:center;gap:8px}
+  .legend .sw{width:14px;height:14px;display:inline-block;border:1px solid var(--line)}
+  .legend .sw.live{background:#0e0e0e}
+  .legend .sw.up{background:#120e0e;border-color:#3a2222}
+  .legend .sw.star{background:transparent;border:0}
+  .legend svg{display:block}
+
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  @media (max-width:720px){
+    #map{height:75vh}
+    .node{min-width:130px;max-width:170px;padding:10px}
+    .node .name{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://www.kiwidialectic.com">THE KIWI DIALECTIC<span class="dot">.</span></a>
+    <nav>
+      <a href="https://www.kiwidialectic.com/s/courses">COURSES</a>
+      <a href="https://robertmccallnz.github.io/ai-warrior/">AI WARRIOR</a>
+      <a href="https://www.kiwidialectic.com">SUBSCRIBE</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>THINKERS <span class="red">·</span> MAPPER</h1>
+  <p class="lede">A rhizome of the AI Warrior thinkers series and the wider Kiwi Dialectic course catalogue. Tap a node to open its lessons, jump to the Substack post, and join the live conversation in Substack Chat. Free to read; subscribe for the workbook prompts.</p>
+
+  <div class="toolbar" role="toolbar" aria-label="Filter courses">
+    <button data-filter="all" aria-pressed="true">ALL</button>
+    <button data-filter="live" aria-pressed="false">LIVE</button>
+    <button data-filter="upcoming" aria-pressed="false">UPCOMING</button>
+    <a class="btn" href="https://raw.githubusercontent.com/robertmccallnz/kiwidialecticcalendar-/main/the-kiwi-dialectic-courses.ics">SUBSCRIBE TO CALENDAR (.ICS)</a>
+  </div>
+
+  <div id="map" role="region" aria-label="Thinker rhizome map">
+    <svg id="links" aria-hidden="true"></svg>
+    <!-- nodes injected by JS -->
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span class="key"><span class="sw live"></span> Live course</span>
+    <span class="key"><span class="sw up"></span> Upcoming</span>
+    <span class="key"><svg class="sw star" width="14" height="14" viewBox="0 0 24 24"><polygon points="12,2 14.6,9 22,9 16,13.6 18.2,21 12,16.8 5.8,21 8,13.6 2,9 9.4,9" fill="#c41e1e"/></svg> Final / featured</span>
+  </div>
+</main>
+
+<aside id="drawer" aria-hidden="true" aria-label="Course details">
+  <button class="close" aria-label="Close">×</button>
+  <div class="body">
+    <h2 id="d-title">—</h2>
+    <div class="sub" id="d-sub">—</div>
+    <p class="desc" id="d-desc">—</p>
+    <a class="cta" id="d-cta" href="#" target="_blank" rel="noopener">OPEN ON SUBSTACK</a>
+    <a class="cta alt" id="d-chat" href="https://substack.com/chat" target="_blank" rel="noopener">JOIN THE CONVERSATION (SUBSTACK CHAT)</a>
+    <div class="lessons" id="d-lessons"></div>
+  </div>
+</aside>
+
+<footer>
+  <div class="wrap">
+    <div>© The Kiwi Dialectic · Ōtepoti / Dunedin · <a href="https://www.kiwidialectic.com" style="color:var(--red)">kiwidialectic.com</a></div>
+    <div>Data: <a href="https://github.com/robertmccallnz/kiwidialecticcalendar-/blob/main/courses.json" style="color:var(--muted)">courses.json</a></div>
+  </div>
+</footer>
+
+<script>
+// Source of truth: courses.json from the calendar repo (CORS-friendly via jsdelivr fallback).
+const SOURCES = [
+  "https://raw.githubusercontent.com/robertmccallnz/kiwidialecticcalendar-/main/courses.json",
+  "https://cdn.jsdelivr.net/gh/robertmccallnz/kiwidialecticcalendar-@main/courses.json"
+];
+
+// Optional Substack Chat thread URLs per course (set when the thread is created).
+const CHAT_THREADS = {
+  "bakunin-mo-aotearoa": "https://substack.com/chat" // replace with real thread URL once created
+};
+
+// Featured star: which courses get the red star badge.
+const FEATURED = new Set(["bakunin-mo-aotearoa"]);
+
+// Layout positions (percent of map). Hand-tuned for a rhizome-ish flow.
+const LAYOUT = {
+  "gramsci-for-aotearoa":              {x:15, y:22},
+  "kropotkin-mutual-aid":              {x:38, y:18},
+  "graeber-debt-bullshit-jobs-direct-democracy": {x:62, y:24},
+  "gilles-deleuze":                    {x:82, y:38},
+  "he-ako-mo-nga-umanga-mahi-ngatahi": {x:25, y:58},
+  "bakunin-mo-aotearoa":               {x:72, y:68}
+};
+
+// Display name overrides (short labels for the map).
+const SHORT = {
+  "gramsci-for-aotearoa":"Gramsci",
+  "kropotkin-mutual-aid":"Kropotkin",
+  "graeber-debt-bullshit-jobs-direct-democracy":"Graeber",
+  "gilles-deleuze":"Deleuze",
+  "he-ako-mo-nga-umanga-mahi-ngatahi":"Cooperatives",
+  "bakunin-mo-aotearoa":"Bakunin"
+};
+const YEARS = {
+  "gramsci-for-aotearoa":"1891 – 1937",
+  "kropotkin-mutual-aid":"1842 – 1921",
+  "graeber-debt-bullshit-jobs-direct-democracy":"1961 – 2020",
+  "gilles-deleuze":"1925 – 1995",
+  "he-ako-mo-nga-umanga-mahi-ngatahi":"Aotearoa",
+  "bakunin-mo-aotearoa":"1814 – 1876"
+};
+const QUOTES = {
+  "gramsci-for-aotearoa":"\"The old world is dying. The new struggles to be born.\"",
+  "kropotkin-mutual-aid":"\"Mutual aid is a factor of evolution.\"",
+  "graeber-debt-bullshit-jobs-direct-democracy":"\"The ultimate hidden truth of the world is that it is something we make.\"",
+  "gilles-deleuze":"\"There is no need to fear or hope, but only to look for new weapons.\"",
+  "he-ako-mo-nga-umanga-mahi-ngatahi":"\"Mā pango, mā whero, ka oti te mahi.\"",
+  "bakunin-mo-aotearoa":"\"The passion for destruction is also a creative passion.\""
+};
+
+// Edges: connect courses to show the rhizome lineage.
+const EDGES = [
+  ["gramsci-for-aotearoa","kropotkin-mutual-aid"],
+  ["kropotkin-mutual-aid","graeber-debt-bullshit-jobs-direct-democracy"],
+  ["graeber-debt-bullshit-jobs-direct-democracy","gilles-deleuze"],
+  ["gilles-deleuze","bakunin-mo-aotearoa"],
+  ["kropotkin-mutual-aid","he-ako-mo-nga-umanga-mahi-ngatahi"],
+  ["he-ako-mo-nga-umanga-mahi-ngatahi","bakunin-mo-aotearoa"],
+  ["gramsci-for-aotearoa","bakunin-mo-aotearoa"]
+];
+
+async function loadCourses(){
+  for (const u of SOURCES){
+    try{
+      const r = await fetch(u,{cache:"no-cache"});
+      if (r.ok) return await r.json();
+    }catch(e){/* try next */}
+  }
+  throw new Error("Could not load courses.json");
+}
+
+function star(){
+  return `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 14.6,9 22,9 16,13.6 18.2,21 12,16.8 5.8,21 8,13.6 2,9 9.4,9" fill="#c41e1e" stroke="#fff" stroke-width="1"/></svg>`;
+}
+
+function drawEdges(map, nodesBySlug){
+  const svg = map.querySelector("#links");
+  const r = map.getBoundingClientRect();
+  svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
+  svg.innerHTML = EDGES.map(([a,b])=>{
+    const A = nodesBySlug[a], B = nodesBySlug[b];
+    if (!A || !B) return "";
+    const ax = A.dataset.x * r.width/100, ay = A.dataset.y * r.height/100;
+    const bx = B.dataset.x * r.width/100, by = B.dataset.y * r.height/100;
+    const mx = (ax+bx)/2, my = (ay+by)/2 - 30;
+    return `<path d="M ${ax} ${ay} Q ${mx} ${my} ${bx} ${by}" stroke="#2a2a2a" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>`;
+  }).join("");
+}
+
+function openDrawer(course){
+  const d = document.getElementById("drawer");
+  document.getElementById("d-title").textContent = course.title;
+  document.getElementById("d-sub").textContent =
+    `${YEARS[course.slug] || ""} · ${course.status} · ${course.lessons.length} lesson${course.lessons.length===1?"":"s"}`;
+  document.getElementById("d-desc").textContent = course.description || "";
+  const launch = course.lessons[0];
+  document.getElementById("d-cta").href = launch && launch.link ? launch.link : "https://www.kiwidialectic.com/s/courses";
+  document.getElementById("d-chat").href = CHAT_THREADS[course.slug] || "https://substack.com/chat";
+  const list = document.getElementById("d-lessons");
+  list.innerHTML = course.lessons.map((l,i)=>`
+    <a class="lesson" href="${l.link||'#'}" target="_blank" rel="noopener">
+      <div class="ll">${i===0?"LAUNCH":"LESSON "+i} · ${l.date||""}</div>
+      <div class="lt">${l.title.replace(/^Lesson \d+:\s*/,"")}</div>
+      <div class="ld">${l.teaser||""}</div>
+    </a>`).join("");
+  d.setAttribute("aria-hidden","false");
+}
+
+function closeDrawer(){ document.getElementById("drawer").setAttribute("aria-hidden","true"); }
+
+function applyFilter(filter, nodes){
+  for (const n of nodes){
+    const ok = filter==="all" || n.dataset.status===filter;
+    n.style.display = ok ? "block" : "none";
+  }
+  document.querySelectorAll(".toolbar [data-filter]").forEach(b=>{
+    b.setAttribute("aria-pressed", b.dataset.filter===filter ? "true" : "false");
+  });
+}
+
+(async function init(){
+  let data;
+  try{ data = await loadCourses(); }
+  catch(e){
+    document.getElementById("map").innerHTML =
+      `<div style="padding:24px;color:#c41e1e">Could not load course data. Refresh, or visit <a style="color:#fff" href="https://www.kiwidialectic.com/s/courses">the Substack course index</a>.</div>`;
+    return;
+  }
+
+  const map = document.getElementById("map");
+  const nodesBySlug = {};
+  const nodes = [];
+  data.courses.forEach(c=>{
+    const slug = c.slug;
+    const pos = LAYOUT[slug] || {x: 50, y: 50};
+    const n = document.createElement("button");
+    n.className = "node";
+    n.dataset.slug = slug;
+    n.dataset.status = (c.status||"").toLowerCase().includes("up") ? "upcoming" : "live";
+    n.dataset.x = pos.x; n.dataset.y = pos.y;
+    n.style.left = pos.x + "%";
+    n.style.top = pos.y + "%";
+    n.innerHTML = `
+      ${FEATURED.has(slug) ? star() : ""}
+      <div class="name">${SHORT[slug] || c.title}</div>
+      <div class="years">${YEARS[slug] || ""}</div>
+      <div class="quote">${QUOTES[slug] || ""}</div>
+    `;
+    n.addEventListener("click", ()=>openDrawer(c));
+    n.addEventListener("mouseenter", ()=>n.setAttribute("data-expanded","true"));
+    n.addEventListener("mouseleave", ()=>n.removeAttribute("data-expanded"));
+    map.appendChild(n);
+    nodesBySlug[slug] = n;
+    nodes.push(n);
+  });
+
+  drawEdges(map, nodesBySlug);
+  window.addEventListener("resize", ()=>drawEdges(map, nodesBySlug));
+
+  document.querySelectorAll(".toolbar [data-filter]").forEach(b=>{
+    b.addEventListener("click", ()=>applyFilter(b.dataset.filter, nodes));
+  });
+
+  document.querySelector("#drawer .close").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeDrawer(); });
+})();
+</script>
+</body>
+</html>
