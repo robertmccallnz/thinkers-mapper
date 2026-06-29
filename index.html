@@ -84,7 +84,12 @@
   #drawer .lesson .ld{font-size:12px;color:var(--muted);margin-top:4px}
   #drawer .cta{display:block;padding:14px;text-align:center;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:14px;margin-bottom:10px}
   #drawer .cta.alt{background:#000;color:var(--fg);border:1px solid var(--line)}
+  #drawer .cta.badge{background:#111;color:#fff;border:1px solid var(--red)}
   #drawer .cta:hover{filter:brightness(1.1)}
+  #drawer .gate{background:#120e0e;border:1px solid #3a2222;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.5;color:#cfc8b9}
+  #drawer .gate strong{color:var(--red);letter-spacing:.04em;font-family:'Bebas Neue',sans-serif;font-size:14px;display:block;margin-bottom:4px}
+  #drawer .gate a{color:#fff;border-bottom:1px solid var(--red)}
+  #drawer .access-pill{display:inline-block;padding:2px 8px;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;letter-spacing:.08em;font-size:11px;margin-left:6px;vertical-align:1px}
   #drawer .close{position:absolute;top:14px;right:14px;background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer}
   #drawer .close:hover{color:var(--fg)}
 
@@ -149,8 +154,13 @@
     <h2 id="d-title">—</h2>
     <div class="sub" id="d-sub">—</div>
     <p class="desc" id="d-desc">—</p>
+    <div class="gate" id="d-gate">
+      <strong>SUBSCRIBER ACCESS</strong>
+      Every course — free or paid — needs a Kiwi Dialectic subscription. Free subscribers get every lesson, chat thread, and badge. <a href="https://www.kiwidialectic.com/subscribe" target="_blank" rel="noopener">Subscribe free →</a>
+    </div>
     <a class="cta" id="d-cta" href="#" target="_blank" rel="noopener">OPEN ON SUBSTACK</a>
     <a class="cta alt" id="d-chat" href="https://substack.com/chat" target="_blank" rel="noopener">JOIN THE CONVERSATION (SUBSTACK CHAT)</a>
+    <a class="cta badge" id="d-badge" href="#" target="_blank" rel="noopener">CLAIM POU TOHU (BADGE) ON COMPLETION</a>
     <div class="lessons" id="d-lessons"></div>
   </div>
 </aside>
@@ -259,6 +269,11 @@ function openDrawer(course){
   const launch = course.lessons[0];
   document.getElementById("d-cta").href = launch && launch.link ? launch.link : "https://www.kiwidialectic.com/s/courses";
   document.getElementById("d-chat").href = course.chat_thread || CHAT_FALLBACK;
+  document.getElementById("d-badge").href = course.badge_claim_url || `https://robertmccallnz.github.io/kiwidialecticcalendar-/badges/#${course.slug}`;
+  // Access pill
+  const accessLabel = (course.access === "paid_subscriber") ? "PAID SUBSCRIBER" : "FREE SUBSCRIBER";
+  const sub = document.getElementById("d-sub");
+  sub.innerHTML = sub.textContent + ` <span class="access-pill">${accessLabel}</span>`;
   const list = document.getElementById("d-lessons");
   list.innerHTML = course.lessons.map((l,i)=>`
     <a class="lesson" href="${l.link||'#'}" target="_blank" rel="noopener">
