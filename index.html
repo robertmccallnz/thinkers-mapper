@@ -169,10 +169,8 @@ const SOURCES = [
   "https://cdn.jsdelivr.net/gh/robertmccallnz/kiwidialecticcalendar-@main/courses.json"
 ];
 
-// Optional Substack Chat thread URLs per course (set when the thread is created).
-const CHAT_THREADS = {
-  "bakunin-mo-aotearoa": "https://substack.com/chat" // replace with real thread URL once created
-};
+// Fallback Substack Chat URL when a course has no chat_thread set in courses.json.
+const CHAT_FALLBACK = "https://substack.com/chat";
 
 // Featured star: which courses get the red star badge.
 const FEATURED = new Set(["bakunin-mo-aotearoa"]);
@@ -260,7 +258,7 @@ function openDrawer(course){
   document.getElementById("d-desc").textContent = course.description || "";
   const launch = course.lessons[0];
   document.getElementById("d-cta").href = launch && launch.link ? launch.link : "https://www.kiwidialectic.com/s/courses";
-  document.getElementById("d-chat").href = CHAT_THREADS[course.slug] || "https://substack.com/chat";
+  document.getElementById("d-chat").href = course.chat_thread || CHAT_FALLBACK;
   const list = document.getElementById("d-lessons");
   list.innerHTML = course.lessons.map((l,i)=>`
     <a class="lesson" href="${l.link||'#'}" target="_blank" rel="noopener">
