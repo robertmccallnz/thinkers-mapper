@@ -180,49 +180,68 @@ const FEATURED = new Set(["bakunin-mo-aotearoa"]);
 
 // Layout positions (percent of map). Hand-tuned for a rhizome-ish flow.
 const LAYOUT = {
+  "ai-warrior":                         {x:50, y:8},
   "gramsci-for-aotearoa":              {x:15, y:22},
   "kropotkin-mutual-aid":              {x:38, y:18},
   "graeber-debt-bullshit-jobs-direct-democracy": {x:62, y:24},
   "gilles-deleuze":                    {x:82, y:38},
   "he-ako-mo-nga-umanga-mahi-ngatahi": {x:25, y:58},
-  "bakunin-mo-aotearoa":               {x:72, y:68}
+  "bakunin-mo-aotearoa":               {x:72, y:68},
+  "leverage-points-course":            {x:50, y:88}
 };
 
 // Display name overrides (short labels for the map).
 const SHORT = {
+  "ai-warrior":"AI Warrior",
   "gramsci-for-aotearoa":"Gramsci",
   "kropotkin-mutual-aid":"Kropotkin",
   "graeber-debt-bullshit-jobs-direct-democracy":"Graeber",
   "gilles-deleuze":"Deleuze",
   "he-ako-mo-nga-umanga-mahi-ngatahi":"Cooperatives",
-  "bakunin-mo-aotearoa":"Bakunin"
+  "bakunin-mo-aotearoa":"Bakunin",
+  "leverage-points-course":"Leverage Points"
 };
 const YEARS = {
+  "ai-warrior":"Six thinkers · Aotearoa",
   "gramsci-for-aotearoa":"1891 – 1937",
   "kropotkin-mutual-aid":"1842 – 1921",
   "graeber-debt-bullshit-jobs-direct-democracy":"1961 – 2020",
   "gilles-deleuze":"1925 – 1995",
   "he-ako-mo-nga-umanga-mahi-ngatahi":"Aotearoa",
-  "bakunin-mo-aotearoa":"1814 – 1876"
+  "bakunin-mo-aotearoa":"1814 – 1876",
+  "leverage-points-course":"Meadows · 1941 – 2001"
 };
 const QUOTES = {
+  "ai-warrior":"\"Train the mind. Arm the class.\"",
   "gramsci-for-aotearoa":"\"The old world is dying. The new struggles to be born.\"",
   "kropotkin-mutual-aid":"\"Mutual aid is a factor of evolution.\"",
   "graeber-debt-bullshit-jobs-direct-democracy":"\"The ultimate hidden truth of the world is that it is something we make.\"",
   "gilles-deleuze":"\"There is no need to fear or hope, but only to look for new weapons.\"",
   "he-ako-mo-nga-umanga-mahi-ngatahi":"\"Mā pango, mā whero, ka oti te mahi.\"",
-  "bakunin-mo-aotearoa":"\"The passion for destruction is also a creative passion.\""
+  "bakunin-mo-aotearoa":"\"The passion for destruction is also a creative passion.\"",
+  "leverage-points-course":"\"The higher the leverage point, the more the system resists changing it.\""
 };
 
 // Edges: connect courses to show the rhizome lineage.
 const EDGES = [
+  // AI Warrior parent → six thinkers
+  ["ai-warrior","gramsci-for-aotearoa"],
+  ["ai-warrior","kropotkin-mutual-aid"],
+  ["ai-warrior","graeber-debt-bullshit-jobs-direct-democracy"],
+  ["ai-warrior","gilles-deleuze"],
+  // rhizome lineage
   ["gramsci-for-aotearoa","kropotkin-mutual-aid"],
   ["kropotkin-mutual-aid","graeber-debt-bullshit-jobs-direct-democracy"],
   ["graeber-debt-bullshit-jobs-direct-democracy","gilles-deleuze"],
   ["gilles-deleuze","bakunin-mo-aotearoa"],
   ["kropotkin-mutual-aid","he-ako-mo-nga-umanga-mahi-ngatahi"],
   ["he-ako-mo-nga-umanga-mahi-ngatahi","bakunin-mo-aotearoa"],
-  ["gramsci-for-aotearoa","bakunin-mo-aotearoa"]
+  ["gramsci-for-aotearoa","bakunin-mo-aotearoa"],
+  // Leverage Points — systems layer, connected to Deleuze (assemblages) + Kropotkin (mutual aid = self-org) + Cooperatives
+  ["gilles-deleuze","leverage-points-course"],
+  ["kropotkin-mutual-aid","leverage-points-course"],
+  ["he-ako-mo-nga-umanga-mahi-ngatahi","leverage-points-course"],
+  ["graeber-debt-bullshit-jobs-direct-democracy","leverage-points-course"]
 ];
 
 async function loadCourses(){
